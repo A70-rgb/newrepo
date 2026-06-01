@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+            </svg>
+        </div>
+        <h1>Emotion Detection</h1>
+        <p class="subtitle">Upload a face image and let AI analyze the emotion</p>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            <label for="imageUpload" class="upload-area" id="dropZone">
+                <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p class="upload-text">Click to upload or drag & drop</p>
+                <p class="upload-hint">Supports JPG, PNG, WEBP</p>
+            </label>
+            <input type="file" name="image" id="imageUpload" accept="image/*" required>
+            <div class="file-name" id="fileName"></div>
+            <button type="submit" class="btn-predict">Predict Emotion</button>
+        </form>
+
+        {% if image_path %}
+        <div class="result-container">
+            <div class="result-image-wrapper">
+                <img src="{{ image_path }}" alt="Uploaded Image">
+            </div>
+            {% if prediction %}
+                <div class="prediction-badge emotion-{{ prediction|lower }}">
+                    <span class="prediction-label">Detected:</span>
+                    <span class="prediction-value">{{ prediction }}</span>
+                </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('imageUpload');
+        const fileNameDisplay = document.getElementById('fileName');
+
+        // Drag and drop effects
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length) {
+                fileInput.files = files;
+                showFileName(files[0].name);
+            }
+        }, false);
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length) {
+                showFileName(e.target.files[0].name);
+            }
+        });
+
+        function showFileName(name) {
+            fileNameDisplay.textContent = 'Selected: ' + name;
+            fileNameDisplay.classList.add('show');
+        }
+    </script>
+</body>
+</html>

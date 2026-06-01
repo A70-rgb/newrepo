@@ -1,0 +1,104 @@
+{
+  "name": "ALBIN BIJU",
+  "contact": {
+    "email": "albinbiju532@gmail.com",
+    "phone": "+91 8593839948",
+    "linkedin": "albin-biju913413315",
+    "location": "Kollam, Kerala, India"
+  },
+  "professional_summary": "Enthusiastic and detail-oriented Python developer currently pursuing a Master’s in Computer Applications with strong skills in software development, data analysis, and web application design. Experienced in building machine learning models and web-based systems using Python, Django, Flask, SQL, and related technologies. Adept at solving complex problems, collaborating in team environments, and applying analytical thinking to deliver efficient, scalable solutions.",
+  "education": [
+    {
+      "degree": "Master of Computer Applications (MCA)",
+      "institution": "Mount Zion College of Engineering, Pathanamthitta",
+      "university": "APJ Abdul Kalam Technological University",
+      "duration": "2024 - Pursuing"
+    },
+    {
+      "degree": "Bachelor of Computer Applications (BCA)",
+      "institution": "University Institute of Technology, Kottarakkara",
+      "university": "Kerala University",
+      "duration": "2021 - 2024"
+    },
+    {
+      "qualification": "Higher Secondary",
+      "institution": "G.H.S.S Pattazhy",
+      "year": "2021"
+    }
+  ],
+  "technical_skills": {
+    "programming_languages": [
+      "Python",
+      "Java",
+      "JavaScript"
+    ],
+    "frameworks_libraries": [
+      "Django",
+      "Flask",
+      "Scikit-learn",
+      "NLTK",
+      "NumPy",
+      "Pandas"
+    ],
+    "databases": [
+      "MySQL",
+      "MongoDB",
+      "SQL"
+    ],
+    "tools": [
+      "Git",
+      "Android Studio"
+    ]
+  },
+  "projects_and_internship": [
+    {
+      "title": "Internship - Data Science and AI",
+      "organization": "Logiprompt Pro Academy, Trivandrum",
+      "description": [
+        "Developed machine learning models using Python to predict lung cancer and cardiac arrhythmia.",
+        "Performed data preprocessing, feature selection, and model evaluation using Scikit-learn.",
+        "Managed patient data in MySQL, performing SQL-based queries for data analysis.",
+        "Integrated NLP techniques for extracting insights from clinical text data.",
+        "Applied concepts from healthcare informatics and predictive analytics for early diagnosis."
+      ]
+    },
+    {
+      "title": "Lung Cancer and Cardiac Arrhythmia Prediction",
+      "organization": "Softzane, Ayur",
+      "description": [
+        "Developed predictive healthcare machine learning applications using Python and Scikit-learn."
+      ]
+    },
+    {
+      "title": "Bus Concession Management System",
+      "organization": "Cyberia, Kollam",
+      "description": [
+        "Created a web-based application using Python Django to automate concession form submissions and approvals.",
+        "Designed a user-friendly interface for students, parents, and administrators.",
+        "Implemented SQL-based database management for efficient storage and retrieval of user records.",
+        "Improved process efficiency by automating administrative workflows using Django ORM."
+      ]
+    }
+  ],
+  "languages_known": [
+    "English",
+    "Malayalam (Native)",
+    "Hindi"
+  ],
+  "references": [
+    {
+      "name": "Bevi Mariam Koshy",
+      "designation": "Assistant Professor",
+      "department": "BCA Department",
+      "institution": "UIT Kottarakara",
+      "phone": "+91 9744190634"
+    },
+    {
+      "name": "Thankam Sumathy",
+      "designation": "HOD, MCA Department",
+      "institution": "Mount Zion Engineering College, Pathanamthitta",
+      "phone": "+91 7510577789"
+    }
+  ],
+  "declaration": "I hereby declare that all the details mentioned above are in accordance with the truth and fact as per my knowledge and I hold the responsibility for the correctness of the above-mentioned particulars."
+}

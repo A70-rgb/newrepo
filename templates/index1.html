@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Note Maker - CKEditor Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/translations/en.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <base target="_blank">
+</head>
+
+<body>
+    <div class="bg-animation"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <header class="app-header no-print">
+        <div class="header-content">
+            <h1 class="app-title">
+                Universal Note Maker
+            </h1>
+            <p class="app-subtitle">Professional Documentation with CKEditor</p>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <section class="input-card no-print">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-link"></i>
+                </div>
+                <h2>Source URLs</h2>
+            </div>
+
+            <form method="POST" id="note-form">
+                <div class="input-group">
+                    <label class="input-label" for="urls">Paste URLs</label>
+                    <span class="input-hint">Enter one URL per line. Supports W3Schools, GeeksforGeeks, MDN, and other documentation sites.</span>
+                    <textarea 
+                        id="urls" 
+                        name="urls" 
+                        class="url-input" 
+                        placeholder="https://www.w3schools.com/html/html_intro.asp&#10;https://www.geeksforgeeks.org/html-basics/&#10;https://developer.mozilla.org/en-US/docs/Web/HTML"
+                    >{{ urls_input }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="generate-btn">
+                    <div class="loading-spinner"></div>
+                    <span class="btn-text">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                        Generate Combined Notes
+                    </span>
+                </button>
+            </form>
+        </section>
+
+        {% if project_notes %}
+        <div class="toolbar no-print">
+            <div class="toolbar-info">
+                <h3><i class="fas fa-file-lines" style="color: var(--primary-light);"></i> Document Ready</h3>
+                <p>{{ project_notes|length }} section(s) with CKEditor • Rich text editing enabled</p>
+            </div>
+            <div class="toolbar-actions">
+                <button onclick="window.print()" class="btn btn-secondary">
+                    <i class="fas fa-file-pdf"></i>
+                    Save as PDF
+                </button>
+
+                <button onclick="openExportModal()" class="btn btn-success">
+                    <i class="fas fa-download"></i>
+                    Export Document
+                </button>
+            </div>
+        </div>
+
+        <div class="document-preview" id="editable-project-area">
+            <div class="document-header">
+                <h2 class="doc-title">Project Documentation</h2>
+                <p class="doc-meta">Generated on {{ generation_date|default('May 20, 2026') }} • {{ project_notes|length }} Sources</p>
+            </div>
+
+            <div class="document-body">
+                {% for note in project_notes %}
+                <section class="note-section {% if not loop.first %}page-break{% endif %}">
+                    <div class="note-header">
+                        <span class="note-number">{{ loop.index }}</span>
+                        <span class="note-source">
+                            <i class="fas fa-globe"></i>
+                            {{ note.url }}
+                        </span>
+                    </div>
+                    <div class="ckeditor-wrapper" id="editor-wrapper-{{ loop.index }}">
+                        <div id="editor-{{ loop.index }}" data-url="{{ note.url }}" data-index="{{ loop.index }}">
+                            {{ note.content|safe }}
+                        </div>
+                    </div>
+                </section>
+                {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state no-print">
+            <i class="fas fa-file-import"></i>
+            <h3>No Notes Generated Yet</h3>
+            <p>Paste URLs above and click "Generate Combined Notes" to create your professional document with CKEditor.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="app-footer no-print">
+        <p><i class="fas fa-cube" style="margin-right: 0.5rem;"></i> Universal Note Maker • CKEditor 5 Edition</p>
+    </footer>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="modal-overlay no-print" id="export-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-file-export"></i>
+                <h3>Export Document</h3>
+            </div>
+            <div class="modal-body">
+                <p>Choose your preferred export format. All edits made in CKEditor will be preserved.</p>
+                <div class="export-options">
+                    <div class="export-option" onclick="exportToPDF()">
+                        <i class="fas fa-file-pdf" style="color: #ef4444;"></i>
+                        <div class="export-option-text">
+                            <strong>Export as PDF</strong>
+                            <span>High-quality PDF with all formatting preserved</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-light);"></i>
+                    </div>
+                    <div class="export-option" onclick="exportToWord()">
+                        <i class="fas fa-file-word" style="color: #2563eb;"></i>
+                        <div class="export-option-text">
+                            <strong>Export as Word (.docx)</strong>
+                            <span>Editable Word document via python-docx</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-light);"></i>
+                    </div>
+                    <div class="export-option" onclick="exportToHTML()">
+                        <i class="fas fa-file-code" style="color: #10b981;"></i>
+                        <div class="export-option-text">
+                            <strong>Export as HTML</strong>
+                            <span>Raw HTML file with all CKEditor content</span>
+                        </div>
+                        <i class="fas fa-chevron-right" style="color: var(--text-light);"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeExportModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <form id="docx-form" action="/download/docx" method="POST" style="display:none;">
+        <input type="hidden" name="notes_data" id="docx-data">
+    </form>
+
+    <script>
+        // Store CKEditor instances globally
+        const editors = {};
+        // Correctly pass Jinja2 data to JavaScript
+        const projectNotes = {{ project_notes|tojson|safe }};
+
+        // Initialize CKEditor 5 for each note section
+        if (projectNotes && projectNotes.length > 0) {
+            document.addEventListener('DOMContentLoaded', function() {
+                projectNotes.forEach((note, index) => {
+                    const editorId = `editor-${index + 1}`;
+                    const editorElement = document.querySelector(`#${editorId}`);
+                    if (!editorElement) return;
+
+                    ClassicEditor
+                        .create(editorElement, {
+                            toolbar: {
+                                items: [
+                                    'heading', '|',
+                                    'bold', 'italic', 'underline', 'strikethrough', '|',
+                                    'fontSize', 'fontColor', 'fontBackgroundColor', '|',
+                                    'alignment', '|',
+                                    'numberedList', 'bulletedList', 'todoList', '|',
+                                    'outdent', 'indent', '|',
+                                    'link', 'blockQuote', 'insertTable', 'codeBlock', '|',
+                                    'undo', 'redo', '|',
+                                    'sourceEditing', 'findAndReplace', 'selectAll'
+                                ]
+                            },
+                            heading: {
+                                options: [
+                                    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                                    { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+                                    { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+                                    { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
+                                ]
+                            },
+                            fontSize: {
+                                options: [9, 10, 11, 12, 14, 16, 18, 20, 24]
+                            },
+                            fontColor: {
+                                colors: [
+                                    { color: '#f1f5f9', label: 'White' },
+                                    { color: '#94a3b8', label: 'Light Gray' },
+                                    { color: '#6366f1', label: 'Indigo' },
+                                    { color: '#06b6d4', label: 'Cyan' },
+                                    { color: '#f472b6', label: 'Pink' },
+                                    { color: '#10b981', label: 'Green' },
+                                    { color: '#f59e0b', label: 'Amber' },
+                                    { color: '#ef4444', label: 'Red' }
+                                ]
+                            },
+                            fontBackgroundColor: {
+                                colors: [
+                                    { color: '#1e293b', label: 'Dark' },
+                                    { color: '#312e81', label: 'Indigo Dark' },
+                                    { color: '#1e1b4b', label: 'Deep Indigo' },
+                                    { color: '#0f172a', label: 'Navy' }
+                                ]
+                            },
+                            table: {
+                                contentToolbar: [
+                                    'tableColumn', 'tableRow', 'mergeTableCells',
+                                    'tableProperties', 'tableCellProperties'
+                                ]
+                            },
+                            codeBlock: {
+                                languages: [
+                                    { language: 'plaintext', label: 'Plain text' },
+                                    { language: 'c', label: 'C' },
+                                    { language: 'cs', label: 'C#' },
+                                    { language: 'cpp', label: 'C++' },
+                                    { language: 'css', label: 'CSS' },
+                                    { language: 'html', label: 'HTML' },
+                                    { language: 'java', label: 'Java' },
+                                    { language: 'javascript', label: 'JavaScript' },
+                                    { language: 'json', label: 'JSON' },
+                                    { language: 'php', label: 'PHP' },
+                                    { language: 'python', label: 'Python' },
+                                    { language: 'ruby', label: 'Ruby' },
+                                    { language: 'typescript', label: 'TypeScript' },
+                                    { language: 'xml', label: 'XML' }
+                                ]
+                            },
+                            link: {
+                                addTargetToExternalLinks: true,
+                                defaultProtocol: 'https://'
+                            },
+                            placeholder: 'Edit your notes here...',
+                            language: 'en'
+                        })
+                        .then(editor => {
+                            editors[editorId] = editor;
+                            const wrapper = document.getElementById(`editor-wrapper-${index + 1}`);
+                            if (wrapper) {
+                                editor.ui.focusTracker.on('change:isFocused', (evt, name, isFocused) => {
+                                    wrapper.classList.toggle('focused', isFocused);
+                                });
+                            }
+                            showToast(`CKEditor ${index + 1} ready!`, 'success');
+                        })
+                        .catch(error => {
+                            console.error(`CKEditor initialization error for editor-${index + 1}:`, error);
+                            showToast(`Error loading CKEditor ${index + 1}`, 'error');
+                        });
+                });
+            });
+        }
+
+        // System Toast Notification Engine
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle';
+            const color = type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#06b6d4';
+            
+            toast.innerHTML = `
+                <i class="fas ${icon}" style="color: ${color};"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            
+            requestAnimationFrame(() => {
+                toast.classList.add('show');
+            });
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 500);
+            }, 4000);
+        }
+
+        // Modal Handling
+        function openExportModal() {
+            document.getElementById('export-modal').style.display = 'flex';
+        }
+
+        function closeExportModal() {
+            document.getElementById('export-modal').style.display = 'none';
+        }
+
+        // Export Functions
+        function getCombinedHtml(includeHeaders = true) {
+            let combinedHtml = '';
+            if (projectNotes && projectNotes.length > 0) {
+                projectNotes.forEach((note, index) => {
+                    const editorId = `editor-${index + 1}`;
+                    if (editors[editorId]) {
+                        const editorData = editors[editorId].getData();
+                        if (includeHeaders) {
+                            combinedHtml += `
+                                <section class="note-section">
+                                    <div class="note-header">
+                                        <span class="note-source">${note.url}</span>
+                                    </div>
+                                    <div class="document-body">${editorData}</div>
+                                </section>
+                            `;
+                        } else {
+                            combinedHtml += editorData;
+                        }
+                    }
+                });
+            }
+            return combinedHtml;
+        }
+
+        function exportToPDF() {
+            const combinedHtml = getCombinedHtml(true);
+            if (!combinedHtml) {
+                showToast('No content to export.', 'error');
+                return;
+            }
+
+            const element = document.createElement('div');
+            element.innerHTML = combinedHtml;
+            
+            html2pdf()
+                .from(element)
+                .set({
+                    margin: [15, 15, 15, 15],
+                    filename: 'Universal_Notes.pdf',
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                })
+                .save();
+            
+            closeExportModal();
+        }
+
+        function exportToWord() {
+            const combinedHtml = getCombinedHtml(false);
+            if (!combinedHtml) {
+                showToast('No content to export.', 'error');
+                return;
+            }
+            
+            document.getElementById('docx-data').value = combinedHtml;
+            document.getElementById('docx-form').submit();
+            closeExportModal();
+        }
+
+        function exportToHTML() {
+            const combinedHtml = getCombinedHtml(true);
+            if (!combinedHtml) {
+                showToast('No content to export.', 'error');
+                return;
+            }
+
+            const blob = new Blob([combinedHtml], { type: 'text/html' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'Universal_Notes.html';
+            link.click();
+            closeExportModal();
+        }
+
+        // Form submission loading state
+        document.getElementById('note-form').addEventListener('submit', function() {
+            const btn = document.getElementById('generate-btn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+        });
+    </script>
+</body>
+
+</html>
